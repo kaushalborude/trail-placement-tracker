@@ -43,7 +43,7 @@ function App() {
   return <main>
     <header><strong><i>↗</i> Trail</strong> Placement tracker</header>
     <section><h1>Applications</h1>
-      <button className="primary" disabled={!items} onClick={()=>edit({company:'',role:'',stage:stage || stages[0],followUp:''})}>＋ Add application</button>
+      <button className="primary" disabled={!items} onClick={()=>edit({company:'',role:'',stage:stage || stages[0],followUp:''})}>+ Add application</button>
     </section>
     {!items ? <p>{error || 'Loading…'} {error && <button onClick={()=>location.reload()}>Retry</button>}</p> : <>
       <nav>{['',...stages].map(s=><button key={s} aria-pressed={stage===s} onClick={()=>filter(s)}>
@@ -58,7 +58,7 @@ function App() {
           <small className={x.followUp && x.followUp < localDay ? 'late':''}>
             {!x.followUp ? 'No follow-up' : x.followUp===localDay ? 'Due today' :
               (x.followUp < localDay ? 'Overdue · ' : '') + new Date(x.followUp+'T12:00').toLocaleDateString('en-GB',{dateStyle:'medium'})}
-          </small> ›</button>)}
+          </small><span className="arrow" aria-hidden="true">›</span></button>)}
         {!rows.length && <p>{items.length ? 'No matches. Try another stage or search.' : 'Add your first application to start tracking follow-ups.'}</p>}
       </article>
     </>}

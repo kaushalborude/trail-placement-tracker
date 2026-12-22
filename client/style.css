@@ -34,6 +34,10 @@ footer{margin-top:22px;justify-content:flex-end;gap:3px}
 @media(max-width:600px){
 .row{grid-template-columns:36px 1fr auto;gap:8px}
 .row small:not(span small){grid-column:2/4}
+.row .arrow{display:none}
+nav{gap:2px}
+nav button{padding:7px 4px;font-size:12px}
+nav b{margin-left:1px}
 section{flex-wrap:wrap}
 button{font-size:13px;padding:10px}
 }
