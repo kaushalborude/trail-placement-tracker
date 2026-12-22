@@ -20,7 +20,20 @@ function App() {
   const [draft,edit] = useState(null)
   const [notice,notify] = useState('')
   const dialog = React.useRef(null)
+  const trigger = React.useRef(null)
+  const addButton = React.useRef(null)
   const editing = Boolean(draft)
+  function openEditor(event, item) {
+    trigger.current = event.currentTarget
+    edit(item)
+  }
+  React.useLayoutEffect(() => {
+    if (!editing && trigger.current) {
+      const target = trigger.current.isConnected ? trigger.current : addButton.current
+      target?.focus()
+      trigger.current = null
+    }
+  }, [editing])
   React.useLayoutEffect(() => {
     if (!editing) return
     notify('')
@@ -59,7 +72,7 @@ function App() {
   return <main>
     <header><strong><i>↗</i> Trail</strong> Placement tracker</header>
     <section><h1>Applications</h1>
-      <button className="primary" disabled={!items} onClick={()=>edit({company:'',role:'',stage:stage || stages[0],followUp:''})}>+ Add application</button>
+      <button ref={addButton} className="primary" disabled={!items} onClick={e=>openEditor(e,{company:'',role:'',stage:stage || stages[0],followUp:''})}>+ Add application</button>
     </section>
     {!items ? <p>{error || 'Loading…'} {error && <button onClick={()=>location.reload()}>Retry</button>}</p> : <>
       <nav>{['',...stages].map(s=><button key={s} aria-pressed={stage===s} onClick={()=>filter(s)}>
@@ -68,7 +81,7 @@ function App() {
         <small>Earliest follow-up first</small></section>
       <div role="status">{notice}</div>
       <article>
-        {rows.map(x=><button className="row" key={x._id} onClick={()=>edit(x)}>
+        {rows.map(x=><button className="row" key={x._id} onClick={e=>openEditor(e,x)}>
           <i>{x.company[0].toUpperCase()}</i>
           <span><strong>{x.company}</strong><small>{x.role}</small></span>
           <em className={x.stage}>{x.stage}</em>
