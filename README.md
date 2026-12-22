@@ -42,18 +42,24 @@ POST and PUT accept `{"company":"Acme","role":"Engineer","stage":"Applied","foll
 
 ## Tests and limits
 
-Run `npm test` for five validation, filtering and route tests. Run `npm run test:db` with local MongoDB for the HTTP lifecycle test. It creates and drops a unique collection in trail_test.
+Run `npm test` for six validation, filtering and route tests. Run `npm run test:db` with local MongoDB for the HTTP lifecycle test. It creates and drops a unique collection in trail_test.
 
 [GitHub Actions](https://github.com/kaushalborude/trail-placement-tracker/actions/workflows/checks.yml) builds the UI and runs both suites with Node 22 and MongoDB 7. Playwright drives Chrome to create an application, reload it from storage, update its stage, search and delete it. It then checks the demo at 1280px and 390px and captures both layouts. The first mobile capture revealed a missing plus glyph and a row arrow that wrapped onto a separate line. The button now uses a standard plus sign and the mobile layout hides the decorative arrow.
 
 Designed for one person on localhost. No authentication, pagination, email reminders or concurrent edit protection. Keep the server private. Refresh to see changes from other tabs.
 
-## Code0 development log — pending
+## Code0 development log
 
-The [Code0 extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) could not be installed in the development environment. The following are proposed tasks only. After using the extension, record its actual contribution, independent checks and outcome for each.
+Three focused reviews used [Code0 for VS Code](https://marketplace.visualstudio.com/items?itemName=frigga.code0) version 2.3.6 with OpenRouter Auto (free). Code0 received short descriptions and a dialog snippet. The implementation and tests were written separately. [View the verification run](https://github.com/kaushalborude/trail-placement-tracker/actions/runs/51017116641).
 
-| Development task | Independent check to perform |
-|---|---|
-| Review date validation and add boundary tests | Compare leap days, invalid months and empty dates with calendar expectations |
-| Improve stale-record recovery in the editor | Delete from a second tab, then try saving the old record and verify recovery |
-| Review mobile and keyboard interaction | Test at 360px width, tab through the form and dismiss it with Escape |
+### 1. Calendar validation
+
+Code0 suggested checking leap days, malformed dates, timestamps and year zero. Its explanation of year zero was incorrect. In Node, converting `0000-01-01` to ISO preserved year zero. In Chrome, assigning that string to a date input cleared the field. The shared validator now explicitly rejects year zero. Tests also distinguish 1900 from 2000 for leap days and accept an empty reminder.
+
+### 2. Editing an application deleted elsewhere
+
+Code0 suggested removing an obsolete row after a 404 and explaining what happened. The client now preserves HTTP status codes, closes the stale editor and shows a status message. Other failures leave the editor open for retry. A Playwright test opens the same record in two tabs, deletes it in one and saves an edit in the other. It checks that the notice appears and both the stale row and dialog disappear. Unsaved changes to a deleted record are discarded.
+
+### 3. Keyboard navigation
+
+Code0 recommended naming the dialog from its heading and restoring focus to the opening button. The editor now uses `aria-labelledby` and pairs native `showModal()` with `close()` during React layout cleanup. Native cleanup alone failed the [first focus test](https://github.com/kaushalborude/trail-placement-tracker/actions/runs/51016514927). The editor now saves the trigger and explicitly focuses it after unmount, falling back to Add application if the row disappeared. The browser test opens Add application with Enter, locates the dialog by its accessible name, checks focus on Company, presses Escape and checks that focus returns to Add application.
