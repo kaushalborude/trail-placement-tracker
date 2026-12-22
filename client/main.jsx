@@ -9,7 +9,7 @@ async function request(method='GET', id='', body) {
   })
   if (response.status === 204) return
   const data = await response.json()
-  if (!response.ok) throw Error(data.error)
+  if (!response.ok) throw Object.assign(Error(data.error), {status:response.status})
   return data
 }
 
@@ -18,6 +18,16 @@ function App() {
   const [stage,filter] = useState('')
   const [query,search] = useState('')
   const [draft,edit] = useState(null)
+  const [notice,notify] = useState('')
+  const dialog = React.useRef(null)
+  const editing = Boolean(draft)
+  React.useLayoutEffect(() => {
+    if (!editing) return
+    notify('')
+    const modal = dialog.current
+    modal.showModal()
+    return () => modal.close()
+  }, [editing])
   const [error,report] = useState('')
   const [busy,lock] = useState(false)
   useEffect(() => { request().then(setItems).catch(e => report(e.message)) }, [])
@@ -36,7 +46,13 @@ function App() {
       setItems(remove ? rest : [saved,...rest])
       if (!remove) {filter(''); search('')}
       edit(null)
-    } catch(e) { report(e.message) }
+    } catch(e) {
+      if (e.status === 404 && draft._id) {
+        setItems(rows => rows.filter(row => row._id !== draft._id))
+        edit(null)
+        notify('This application was already deleted. The list has been updated.')
+      } else report(e.message)
+    }
     finally { lock(false) }
   }
 
@@ -50,6 +66,7 @@ function App() {
         {s || 'All'} <b>{items.filter(x=>!s || x.stage===s).length}</b></button>)}</nav>
       <section><input type="search" aria-label="Search applications" placeholder="Search company or role" value={query} onChange={e=>search(e.target.value)}/>
         <small>Earliest follow-up first</small></section>
+      <div role="status">{notice}</div>
       <article>
         {rows.map(x=><button className="row" key={x._id} onClick={()=>edit(x)}>
           <i>{x.company[0].toUpperCase()}</i>
@@ -62,9 +79,9 @@ function App() {
         {!rows.length && <p>{items.length ? 'No matches. Try another stage or search.' : 'Add your first application to start tracking follow-ups.'}</p>}
       </article>
     </>}
-    {draft && <dialog ref={el=>{if(el && !el.open) el.showModal()}} onCancel={e=>{e.preventDefault();if(!busy){edit(null);report('')}}}>
+    {draft && <dialog ref={dialog} aria-labelledby="editor-title" onCancel={e=>{e.preventDefault();if(!busy){edit(null);report('')}}}>
       <form onSubmit={e=>{e.preventDefault();save()}}>
-        <h2>{draft._id ? 'Edit' : 'New'} application</h2>
+        <h2 id="editor-title">{draft._id ? 'Edit' : 'New'} application</h2>
         {Object.entries({company:'Company',role:'Role',stage:'Stage',followUp:'Follow-up date (optional)'}).map(([key,label])=>{
           if(key==='followUp' && draft.stage==='Closed') return null
           const props={value:draft[key],onChange:e=>edit({...draft,[key]:e.target.value}),disabled:busy}
