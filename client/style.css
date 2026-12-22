@@ -1,0 +1,39 @@
+*{box-sizing:border-box}
+body{background:#f5f6fa;color:#192340;font:15px system-ui}
+main{width:min(920px,92%);margin:auto}
+header,section,nav,footer,strong{display:flex;align-items:center;gap:12px}
+header{padding:24px 0;border-bottom:1px solid #dce0ed;color:#68718a}
+header strong{font-size:23px;color:#192340}
+i{display:grid;place-items:center;background:#eae8ff;color:#5145c9;font:bold 18px system-ui;width:40px;height:40px;border-radius:12px}
+header i,.primary{background:#5145cf;color:white}
+section{justify-content:space-between;margin:30px 0 16px}
+h1{font-size:clamp(24px,5vw,38px);letter-spacing:-1px;margin:0}
+button,input,select{font:inherit;color:inherit;padding:11px 15px;border-radius:10px;border:1px solid #dde1eb;background:white;min-width:0}
+button{cursor:pointer;font-weight:600;border:0}
+button:hover{filter:brightness(.95)}
+button:disabled{opacity:.6}
+nav{flex-wrap:wrap;gap:6px}
+nav button{background:transparent;padding:9px}
+b{margin-left:5px;opacity:.75}
+[aria-pressed=true]{background:#202947;color:white}
+article,dialog{background:white;border-radius:16px;overflow:hidden;border:1px solid #e0e4ef}
+.row{display:grid;width:100%;align-items:center;grid-template-columns:40px 1fr 20% 24% 10px;text-align:left;padding:19px;gap:12px;border-radius:0;border-bottom:1px solid #edf0f6;overflow-wrap:anywhere}
+small{display:block;color:#64708a;font-weight:400;font-size:14px}
+em{justify-self:start;font:600 13px system-ui;padding:5px 10px;border-radius:20px;background:#eef0f6}
+.Applied{background:#e7efff;color:#285bb2}
+.Interview{background:#fff1d3;color:#8c5300}
+.Offer{background:#d6f7e9;color:#126a4b}
+.late,[role=alert]{color:#b33242}
+p{text-align:center;padding:20px}
+dialog{width:min(410px,94%);color:inherit;padding:24px;overflow:auto}
+dialog::backdrop{background:#11193680}
+h2{margin-top:0}
+label{display:block;margin:16px 0}
+label>*{display:block;width:100%;margin-top:5px}
+footer{margin-top:22px;justify-content:flex-end;gap:3px}
+@media(max-width:600px){
+.row{grid-template-columns:36px 1fr auto;gap:8px}
+.row small:not(span small){grid-column:2/4}
+section{flex-wrap:wrap}
+button{font-size:13px;padding:10px}
+}
