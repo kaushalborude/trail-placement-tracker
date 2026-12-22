@@ -11,6 +11,13 @@ test('reject malformed records and impossible dates',()=>{
     {followUp:'2027-02-29'},{followUp:'2028-04-31'},{followUp:null}])
     assert.throws(()=>validate({...item,...patch}),RangeError)
 })
+test('follow-up dates match four-digit HTML calendar years',()=>{
+  for (const followUp of ['', '0001-01-01','2000-02-29','9999-12-31'])
+    assert.equal(validate({...item,followUp}).followUp,followUp)
+  for (const followUp of ['0000-01-01','1900-02-29','2027-13-01','2027-1-01',
+    ' 2027-01-01','2027-01-01T00:00:00Z'])
+    assert.throws(()=>validate({...item,followUp}),RangeError)
+})
 test('close clears reminder',()=>{
   assert.equal(validate({...item,stage:'Closed'}).followUp,'')
 })
