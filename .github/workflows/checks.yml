@@ -31,7 +31,8 @@ jobs:
           import assert from 'node:assert/strict'
           const browser = await chromium.launch({executablePath:'/usr/bin/google-chrome'})
           try {
-            const page = await browser.newPage()
+            const context = await browser.newContext()
+            const page = await context.newPage()
             page.setDefaultTimeout(8000)
             await page.goto('http://127.0.0.1:3000')
             const add = page.getByRole('button',{name:/Add application/})
@@ -61,7 +62,7 @@ jobs:
             await page.getByLabel('Search applications').fill('missing')
             await page.getByText(/No matches/).waitFor()
             await page.getByLabel('Search applications').clear()
-            const stale = await page.context().newPage()
+            const stale = await context.newPage()
             stale.setDefaultTimeout(8000)
             await stale.goto(page.url())
             await stale.getByText('Trail Labs',{exact:true}).click()
