@@ -2,6 +2,10 @@
 
 Trail helps students see which job applications need attention first. Search by role or employer, view stage counts, and open any row to edit or delete it. Overdue follow-ups appear first. Closing an application clears its reminder.
 
+![Trail showing five sample applications arranged by follow-up date](docs/trail-1280.png)
+
+[View the mobile layout](docs/trail-390.png)
+
 ## Run locally
 
 Use Node.js 22.12+ or 24 with npm. From this directory run
@@ -38,7 +42,9 @@ POST and PUT accept `{"company":"Acme","role":"Engineer","stage":"Applied","foll
 
 ## Tests and limits
 
-Run `npm test` for five validation, filtering and route tests. All five passed under Node 24 with simulated storage. JSX syntax was checked separately. Run `npm run test:db` with local MongoDB for the HTTP lifecycle test. It creates and drops a unique collection in trail_test. The database test, Vite build and browser walkthrough remain unverified.
+Run `npm test` for five validation, filtering and route tests. Run `npm run test:db` with local MongoDB for the HTTP lifecycle test. It creates and drops a unique collection in trail_test.
+
+[GitHub Actions](https://github.com/kaushalborude/trail-placement-tracker/actions/workflows/checks.yml) builds the UI and runs both suites with Node 22 and MongoDB 7. Playwright drives Chrome to create an application, reload it from storage, update its stage, search and delete it. It then checks the demo at 1280px and 390px and captures both layouts. The first mobile capture revealed a missing plus glyph and a row arrow that wrapped onto a separate line. The button now uses a standard plus sign and the mobile layout hides the decorative arrow.
 
 Designed for one person on localhost. No authentication, pagination, email reminders or concurrent edit protection. Keep the server private. Refresh to see changes from other tabs.
 
