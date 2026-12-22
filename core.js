@@ -11,7 +11,8 @@ export function validate(data) {
   if (!stages.includes(data.stage)) throw new RangeError('Choose a valid stage')
   const day = data.followUp
   if (typeof day !== 'string' || (day && (!/^\d{4}-\d{2}-\d{2}$/.test(day) ||
-      !Number.isFinite(Date.parse(day)) || new Date(day).toISOString().slice(0,10) !== day)))
+      day.startsWith('0000-') || !Number.isFinite(Date.parse(day)) ||
+      new Date(day).toISOString().slice(0,10) !== day)))
     throw new RangeError('Choose a valid follow-up date')
   return {...item, stage:data.stage, followUp:data.stage === 'Closed' ? '' : day}
 }
