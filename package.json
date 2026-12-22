@@ -1,0 +1,6 @@
+{
+  "name":"trail-applications","private":true,"type":"module",
+  "scripts":{"build":"vite build","start":"node server/index.js","test":"node --test test/core.test.js","test:db":"node --test test/db.test.js"},
+  "dependencies":{"express":"5.1.0","mongodb":"6.20.0","react":"19.1.1","react-dom":"19.1.1"},
+  "devDependencies":{"vite":"^7.1.7"}
+}
